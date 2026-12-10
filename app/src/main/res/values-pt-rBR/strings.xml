@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="Home">Início</string>
+
+    <string name="about_view_source_code"><![CDATA[Direitos autorais © %1$s<br/>Participe do nosso canal %2$s]]></string>
+    <string name="info_api_version">Versão da API</string>
+    <string name="info_framework_version">Versão do framework</string>
+    <string name="info_manager_package_name">Nome do pacote do gerenciador</string>
+    <string name="info_system_version">Versão do sistema</string>
+    <string name="info_device">Dispositivo</string>
+    <string name="info_system_abi">ABI do sistema</string>
+    <string name="info_system_root">Sistema root</string>
+    <string name="info_is_rooted">Com root</string>
+    <string name="info_is_emulator">Emulador</string>
+
+    <string name="Settings">Configurações</string>
+    <string name="pure_black_dark_theme">Tema escuro preto</string>
+    <string name="pure_black_dark_theme_summary">Usar o tema preto puro quando o tema escuro estiver ativado</string>
+    <string name="settings_group_theme">Tema</string>
+    <string name="theme_color">Cor do tema</string>
+    <string name="theme_color_system">Cor do tema do sistema</string>
+    <string name="settings_group_system">Sistema</string>
+    <string name="settings_language">Idioma</string>
+
+    <string name="color_sakura">Sakura</string>
+    <string name="color_red">Vermelho</string>
+    <string name="color_pink">Rosa</string>
+    <string name="color_purple">Roxo</string>
+    <string name="color_deep_purple">Roxo escuro</string>
+    <string name="color_indigo">Índigo</string>
+    <string name="color_blue">Azul</string>
+    <string name="color_light_blue">Azul claro</string>
+    <string name="color_cyan">Ciano</string>
+    <string name="color_teal">Turquesa</string>
+    <string name="color_green">Verde</string>
+    <string name="color_light_green">Verde claro</string>
+    <string name="color_lime">Lima</string>
+    <string name="color_yellow">Amarelo</string>
+    <string name="color_amber">Âmbar</string>
+    <string name="color_orange">Laranja</string>
+    <string name="color_deep_orange">Laranja escuro</string>
+    <string name="color_brown">Marrom</string>
+    <string name="color_blue_grey">Azul acinzentado</string>
+    <string name="overview">Visão geral</string>
+    <string name="logs">Registros</string>
+    <string name="injection">Injeção</string>
+    <string name="inject_through_zygote">Injetar via Zygote</string>
+    <string name="remap_library">Remapear biblioteca</string>
+    <string name="use_proxy_library">Usar biblioteca proxy</string>
+    <string name="randomize_proxy_library">Aleatorizar biblioteca proxy</string>
+    <string name="hide_injected_library">Ocultar biblioteca injetada</string>
+    <string name="bypass_namespace_restrictions">Ignorar restrições de namespace</string>
+</resources>
