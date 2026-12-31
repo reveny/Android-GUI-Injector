@@ -1,5 +1,6 @@
 package io.github.reveny.injector.ui.screens
 
+import android.app.Activity
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -31,9 +32,11 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -42,25 +45,31 @@ import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.reveny.injector.R
+import io.github.reveny.injector.core.spoof.PackageSpoofer
+import io.github.reveny.injector.core.spoof.SpoofResult
 import io.github.reveny.injector.ui.components.ExpressiveGroupSurface
 import io.github.reveny.injector.ui.components.ExpressiveIconBadge
 import io.github.reveny.injector.ui.components.ExpressiveSectionHeader
@@ -69,8 +78,10 @@ import io.github.reveny.injector.ui.components.GroupPosition
 import io.github.reveny.injector.ui.theme.AccentPalette
 import io.github.reveny.injector.ui.theme.AppLanguage
 import io.github.reveny.injector.ui.theme.AppSettings
+import io.github.reveny.injector.ui.theme.MonoTextStyle
 import io.github.reveny.injector.ui.theme.SettingsRepository
 import io.github.reveny.injector.ui.theme.ThemeMode
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -79,16 +90,23 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val activity = context as? Activity
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     val supportsDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val showColorPalettes = !supportsDynamicColor || !settings.useDynamicColor
 
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var isSpoofing by remember { mutableStateOf(false) }
+    val cancelledMsg = stringResource(R.string.spoof_cancelled)
 
     Scaffold(
         modifier = modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             LargeTopAppBar(
                 title = { Text(stringResource(R.string.Settings)) },
@@ -273,7 +291,7 @@ fun SettingsScreen(
                     settings.language.displayName
                 }
                 ExpressiveGroupSurface(
-                    position = GroupPosition.SINGLE,
+                    position = GroupPosition.TOP,
                     onClick = { showLanguageDialog = true }
                 ) {
                     Row(
@@ -299,8 +317,67 @@ fun SettingsScreen(
                 }
             }
 
+            item(key = "spoof_package") {
+                ExpressiveGroupSurface(
+                    position = GroupPosition.BOTTOM,
+                    onClick = {
+                        if (activity == null || isSpoofing) return@ExpressiveGroupSurface
+                        isSpoofing = true
+                        scope.launch {
+                            val result = PackageSpoofer.randomizeAndInstall(activity)
+                            isSpoofing = false
+                            when (result) {
+                                is SpoofResult.Installed -> {
+                                    PackageSpoofer.launchNewPackage(activity, result.newPackageName)
+                                }
+                                is SpoofResult.Cancelled -> {
+                                    snackbarHostState.showSnackbar(cancelledMsg)
+                                }
+                                is SpoofResult.Error -> {
+                                    snackbarHostState.showSnackbar(result.message)
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ExpressiveIconBadge(icon = Icons.Rounded.Shield)
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.spoof_title),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Text(
+                                text = context.packageName,
+                                style = MonoTextStyle,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }
+    }
+
+    if (isSpoofing) {
+        AlertDialog(
+            onDismissRequest = {},
+            shape = RoundedCornerShape(28.dp),
+            icon = { CircularProgressIndicator(modifier = Modifier.size(32.dp)) },
+            title = { Text(stringResource(R.string.spoof_working_title)) },
+            text = { Text(stringResource(R.string.spoof_working_body)) },
+            confirmButton = {}
+        )
     }
 
     if (showLanguageDialog) {

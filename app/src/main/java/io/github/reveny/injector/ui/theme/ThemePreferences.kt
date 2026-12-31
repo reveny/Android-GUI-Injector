@@ -62,7 +62,8 @@ data class AppSettings(
     val useDynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
     val accentPalette: AccentPalette = AccentPalette.BLUE,
     val pureBlackDark: Boolean = false,
-    val language: AppLanguage = AppLanguage.SYSTEM
+    val language: AppLanguage = AppLanguage.SYSTEM,
+    val hasSeenSpoofPrompt: Boolean = false
 )
 
 object SettingsRepository {
@@ -71,6 +72,7 @@ object SettingsRepository {
     private const val KEY_ACCENT_PALETTE = "theme_color"
     private const val KEY_PURE_BLACK = "black_dark_theme"
     private const val KEY_LANGUAGE = "language"
+    private const val KEY_SEEN_SPOOF_PROMPT = "seen_spoof_prompt"
 
     private val prefs: SharedPreferences
         get() = App.getPreferences()
@@ -96,7 +98,8 @@ object SettingsRepository {
                 p.getString(KEY_ACCENT_PALETTE, AccentPalette.BLUE.key)
             ),
             pureBlackDark = p.getBoolean(KEY_PURE_BLACK, false),
-            language = AppLanguage.fromTag(storedLang)
+            language = AppLanguage.fromTag(storedLang),
+            hasSeenSpoofPrompt = p.getBoolean(KEY_SEEN_SPOOF_PROMPT, false)
         )
     }
 
@@ -129,5 +132,10 @@ object SettingsRepository {
             LocaleListCompat.forLanguageTags(language.tag)
         }
         AppCompatDelegate.setApplicationLocales(localeList)
+    }
+
+    fun markSpoofPromptSeen() {
+        prefs.edit().putBoolean(KEY_SEEN_SPOOF_PROMPT, true).apply()
+        _settings.value = _settings.value.copy(hasSeenSpoofPrompt = true)
     }
 }

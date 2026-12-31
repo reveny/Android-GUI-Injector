@@ -8,6 +8,7 @@ lifecycle = "2.9.2"
 navigationCompose = "2.9.2"
 composeBom = "2026.11.01"
 libsu = "6.0.0"
+bouncycastle = "1.80"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -31,3 +32,4 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 
 libsu-core = { group = "com.github.topjohnwu.libsu", name = "core", version.ref = "libsu" }
 libsu-service = { group = "com.github.topjohnwu.libsu", name = "service", version.ref = "libsu" }
+bouncycastle-bcpkix = { group = "org.bouncycastle", name = "bcpkix-jdk18on", version.ref = "bouncycastle" }

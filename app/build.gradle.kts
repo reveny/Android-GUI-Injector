@@ -37,6 +37,8 @@ android {
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/versions/**"
+            excludes += "/org/bouncycastle/**/*.properties"
         }
     }
 
@@ -91,4 +93,7 @@ dependencies {
     // Root shell & IPC (topjohnwu/libsu, scoped to com.github.topjohnwu.libsu)
     implementation(libs.libsu.core)
     implementation(libs.libsu.service)
+
+    // X.509 certificate generation for on-device APK re-signing (package name spoofing)
+    implementation(libs.bouncycastle.bcpkix)
 }

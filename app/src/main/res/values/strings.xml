@@ -89,4 +89,17 @@
     <string name="github">GitHub</string>
     <string name="telegram">Telegram</string>
     <string name="navigate_back">Back</string>
+
+    <string name="spoof_title">Randomize package name</string>
+    <string name="spoof_prompt_title">Randomize package name?</string>
+    <string name="spoof_prompt_body">Repackage and install Injector under a random package name to help hide it from detection. You can also do this anytime in Settings.</string>
+    <string name="spoof_action">Randomize</string>
+    <string name="spoof_skip">Skip</string>
+    <string name="spoof_working_title">Repackaging app…</string>
+    <string name="spoof_working_body">Patching manifest, generating signing key, and preparing installer…</string>
+    <string name="spoof_cancelled">Installation cancelled</string>
+    <string name="uninstall_old_title">Uninstall previous app?</string>
+    <string name="uninstall_old_body">Injector is now installed as %1$s. Would you like to uninstall the previous package (%2$s)?</string>
+    <string name="uninstall_action">Uninstall</string>
+    <string name="later">Later</string>
 </resources>

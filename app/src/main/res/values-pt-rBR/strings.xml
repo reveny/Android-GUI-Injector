@@ -88,4 +88,17 @@
     <string name="github">GitHub</string>
     <string name="telegram">Telegram</string>
     <string name="navigate_back">Voltar</string>
+
+    <string name="spoof_title">Aleatorizar nome do pacote</string>
+    <string name="spoof_prompt_title">Aleatorizar nome do pacote?</string>
+    <string name="spoof_prompt_body">Reempacote e instale o Injector com um nome de pacote aleatório para ajudar a ocultá-lo. Você também pode fazer isso a qualquer momento nas Configurações.</string>
+    <string name="spoof_action">Aleatorizar</string>
+    <string name="spoof_skip">Pular</string>
+    <string name="spoof_working_title">Reempacotando app…</string>
+    <string name="spoof_working_body">Alterando manifesto, gerando chave de assinatura e preparando instalador…</string>
+    <string name="spoof_cancelled">Instalação cancelada</string>
+    <string name="uninstall_old_title">Desinstalar app anterior?</string>
+    <string name="uninstall_old_body">O Injector agora está instalado como %1$s. Deseja desinstalar o pacote anterior (%2$s)?</string>
+    <string name="uninstall_action">Desinstalar</string>
+    <string name="later">Depois</string>
 </resources>
