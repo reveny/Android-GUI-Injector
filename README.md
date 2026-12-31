@@ -27,7 +27,7 @@ If you want to contribute, feel free to open a pull request. Translations of the
 
 ## Contact
 
-- [GitHub Issues](https://github.com/reveny/Samsung-Phone-Emulator/issues)
+- [GitHub Issues](https://github.com/reveny/Android-Injector/issues)
 - Email: contact@reveny.me
 - Telegram Contact: https://t.me/revenyy
 - Telegram Group: https://t.me/reveny1
