@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "io.github.reveny.injector"
     compileSdk = 37
-    ndkVersion = "27.0.12077973"
+    ndkVersion = "28.0.13004108"
 
     defaultConfig {
         applicationId = "io.github.reveny.injector"
@@ -21,8 +21,9 @@ android {
     }
 
     externalNativeBuild {
-        ndkBuild {
-            path = file("src/main/jni/Build/Android.mk")
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
         }
     }
 
@@ -33,7 +34,7 @@ android {
 
     packaging {
         jniLibs {
-            useLegacyPackaging = true
+            useLegacyPackaging = false
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

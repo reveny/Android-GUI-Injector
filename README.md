@@ -1,7 +1,7 @@
 # Android Injector
 GUI App for Injecting shared libraries or dex on Android
 
-[![Stars](https://img.shields.io/github/stars/reveny/Android-Injector?label=Stars)](https://github.com/reveny)
+[![Stars](https://img.shields.io/github/stars/reveny/Android-Injector?label=Stars)](https://github.com/reveny/Android-Injector)
 [![Release](https://img.shields.io/github/v/release/reveny/Android-Injector?label=Release&logo=github)](https://github.com/reveny/Android-Injector/releases/latest)
 [![Download](https://img.shields.io/github/downloads/reveny/Android-Injector/total?label=Downloads&logo=github)](https://github.com/reveny/Android-Injector/releases/)
 [![Channel](https://img.shields.io/badge/Telegram-Channel-blue.svg?logo=telegram)](https://t.me/reveny1)
