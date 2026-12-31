@@ -1,6 +1,3 @@
-//
-// Created by reveny on 5/17/24.
-//
 #include "Headers/Proxy.hpp"
 
 #include <jni.h>
@@ -31,7 +28,6 @@ extern "C" {
         if (isZygote) {
             LOGI("[+] Zygote process detected, doing zygote injection");
 
-            // Zygote::Inject(data->packageName, data->libraryPath, data->remap, data->hideLibrary, data->bypassNamespaceRestrictions, data->autoLaunch);
             return 1;
         } else {
             LOGI("[+] Non-zygote process detected, doing normal injection");

@@ -1,7 +1,3 @@
-//
-// Created by reveny on 5/17/24.
-//
-
 #include <elf.h>
 #include <sys/mount.h>
 #include <sys/ptrace.h>
@@ -21,7 +17,7 @@ pid_t RemoteProcess::GetPID() {
 }
 
 uintptr_t RemoteProcess::RemoteString(std::string string) {
-    // Allocate Memory and write target library path to it
+
     uintptr_t map = call(malloc, string.size() + 1);
     if (static_cast<int>(map) == -1) {
         LOGE("[-] Failed to allocate memory for string");
@@ -113,10 +109,8 @@ uintptr_t RemoteProcess::RemoteCall(uintptr_t functionAddr, int nargs, va_list v
         return static_cast<uintptr_t>(-1);
     }
 
-    // Backup Original Register
     memcpy(&originalRegs, &regs, sizeof(regs));
 
-    // ABI dependent: Setup stack and registers to perform the call
     #if defined(__arm__) || defined(__aarch64__)
         int i = 0;
         for (i = 0; (i < nargs) && (i < PARAMS_IN_REGS); ++i) {
@@ -146,7 +140,7 @@ uintptr_t RemoteProcess::RemoteCall(uintptr_t functionAddr, int nargs, va_list v
 
         regs.ARM_lr = 0;
     #elif defined(__i386__)
-        // Push all params onto stack
+
         regs.esp -= sizeof(uintptr_t) * static_cast<unsigned int>(nargs);
         long stack = regs.esp;
         for (int i = 0; i < nargs; ++i) {
@@ -155,15 +149,13 @@ uintptr_t RemoteProcess::RemoteCall(uintptr_t functionAddr, int nargs, va_list v
             stack += sizeof(uintptr_t);
         }
 
-        // Push return address onto stack
         uintptr_t ret_addr = 0;
         regs.esp -= sizeof(uintptr_t);
         RemoteWrite(static_cast<uintptr_t>(regs.esp), &ret_addr, sizeof(uintptr_t));
 
-        // Set function address to call
         regs.eip = static_cast<long>(functionAddr);
     #elif defined(__x86_64__)
-        // Align, rsp - 8 must be a multiple of 16 at function entry point
+
         uintptr_t space = sizeof(uintptr_t);
         if (nargs > 6) {
             space += sizeof(uintptr_t) * (static_cast<unsigned long>(nargs - 6));
@@ -172,7 +164,6 @@ uintptr_t RemoteProcess::RemoteCall(uintptr_t functionAddr, int nargs, va_list v
             regs.rsp--;
         }
 
-        // Fill [RDI, RSI, RDX, RCX, R8, R9] with the first 6 parameters
         for (int i = 0; (i < nargs) && (i < 6); ++i) {
             uintptr_t arg = va_arg(va, uintptr_t);
             switch (i) {
@@ -185,7 +176,6 @@ uintptr_t RemoteProcess::RemoteCall(uintptr_t functionAddr, int nargs, va_list v
             }
         }
 
-        // Push remaining parameters onto stack
         if (nargs > 6) {
             regs.rsp -= sizeof(uintptr_t) * (static_cast<unsigned long>(nargs - 6));
             uintptr_t stack = regs.rsp;
@@ -196,15 +186,12 @@ uintptr_t RemoteProcess::RemoteCall(uintptr_t functionAddr, int nargs, va_list v
             }
         }
 
-        // Push return address onto stack
         uintptr_t ret_addr = 0;
         regs.rsp -= sizeof(uintptr_t);
         RemoteWrite(regs.rsp, &ret_addr, sizeof(uintptr_t));
 
-        // Set function address to call
         regs.rip = functionAddr;
 
-        // may be needed
         regs.rax = 0;
         regs.orig_rax = 0;
     #else
@@ -230,13 +217,11 @@ uintptr_t RemoteProcess::RemoteCall(uintptr_t functionAddr, int nargs, va_list v
         return static_cast<uintptr_t>(-1);
     }
 
-    // Restore the registers to the original we backed up earlier
     if (!RemoteSetregs(&originalRegs)) {
         LOGE("[-] Remote Call Failed because it could not set the original regs");
         return static_cast<uintptr_t>(-1);
     }
 
-    // Get Return Value
     #if defined(__arm__) || defined(__aarch64__)
         return regs.ARM_r0;
     #elif defined(__i386__)
@@ -255,7 +240,7 @@ uintptr_t RemoteProcess::CallAbsolute(uintptr_t addr, int nargs, ...) {
 }
 
 uintptr_t RemoteProcess::CallVararg(uintptr_t addr, int nargs, ...) {
-    // Get Module Name from Address
+
     std::string moduleName = RevMemory::GetRemoteModuleName(getpid(), addr);
 
     if (moduleName.empty()) {
@@ -264,10 +249,9 @@ uintptr_t RemoteProcess::CallVararg(uintptr_t addr, int nargs, ...) {
     }
     LOGI("[+] Found Library for address %p, %s", addr, moduleName.c_str());
 
-    // Get Call Address
     uintptr_t remote = RevMemory::GetRemoteFunctionAddr(pid, moduleName, addr);
     LOGI("[+] Found remote address %p in pid %d", remote, pid);
-  
+
     va_list va;
     va_start(va, nargs);
     auto result = RemoteCall((uintptr_t)remote, nargs, va);

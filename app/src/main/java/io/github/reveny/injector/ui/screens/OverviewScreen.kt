@@ -90,7 +90,7 @@ private fun detectRootSolution(context: Context, fallback: String): String {
                 return pm.getApplicationLabel(appInfo).toString()
             }
         } catch (_: PackageManager.NameNotFoundException) {
-            // Continue checking
+
         }
     }
     if (File("/sbin/magiskpolicy").exists()) {

@@ -1,7 +1,3 @@
-//
-// Created by reveny on 5/17/24.
-//
-
 #include <stdio.h>
 #include <string.h>
 #include <fcntl.h>

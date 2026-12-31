@@ -1,6 +1,3 @@
-//
-// Created by reveny on 5/30/24.
-//
 #include <Include/Utility.hpp>
 
 #include <sys/system_properties.h>

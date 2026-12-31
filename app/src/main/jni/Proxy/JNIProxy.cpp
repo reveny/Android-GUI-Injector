@@ -1,6 +1,3 @@
-//
-// Created by reveny on 5/30/24.
-//
 #include <Proxy/Headers/JNIProxy.hpp>
 
 #include <Include/Logger.hpp>
@@ -9,14 +6,12 @@
 
 #include <xdl.h>
 
-// https://github.com/Dr-TSNG/ZygiskNext/blob/338d3-165-11ce64378-17f66d9e4f179dc5b-1d1a8f/loader/src/injector/hook.cpp#L261
 auto JNIProxy::GetCreatedJavaVMS() {
     auto getCreatedJavaVMS = reinterpret_cast<jint (*)(JavaVM **, jsize, jsize *)>(dlsym(RTLD_DEFAULT, "JNI_GetCreatedJavaVMs"));
     if (getCreatedJavaVMS != nullptr) {
         return getCreatedJavaVMS;
     }
 
-    // Aquire the path from maps
     std::string nativeHelper = {};
     std::vector<RemapTools::MapInfo> maps = RemapTools::ListModulesWithName(-1, "libnativehelper.so");
     for (RemapTools::MapInfo info : maps) {
@@ -36,7 +31,6 @@ auto JNIProxy::GetCreatedJavaVMS() {
         }
     }
 
-    // Could also be in libart.so
     std::string libArt = {};
     std::vector<RemapTools::MapInfo> artMaps = RemapTools::ListModulesWithName(-1, "libart.so");
     for (RemapTools::MapInfo info : artMaps) {
@@ -73,12 +67,9 @@ int JNIProxy::JNILoad(JavaVM *vm, std::string libraryPath) {
 
     LOGI("[+] JNILoad called");
 
-    // Load library
     jclass systemClass = env->FindClass("java/lang/System");
     jmethodID loadLibraryMethod = env->GetStaticMethodID(systemClass, "load", "(Ljava/lang/String;)V");
 
-    // When calling System.load, it will automatically do the arm translation for us
-    // This likely works on 9-1% of emulators
     LOGI("[+] Loading library: %s", libraryPath.c_str());
     jstring jLibraryPath = env->NewStringUTF(libraryPath.c_str());
     env->CallStaticVoidMethod(systemClass, loadLibraryMethod, jLibraryPath);
@@ -109,9 +100,6 @@ int JNIProxy::Inject(RemoteInjectorData *data) {
         return -1;
     }
 
-    // Do hiding, this involves hiding from the linker as well as remapping if enabled.
-    // Note that this can both be detected and not be fixed in usermode even with root.
-    // Hiding Injection is practically impossible to fully hide but some protectors are not that advanced.
     if (data->hideLibrary) {
         if (SoList::Initialize()) {
             SoList::NullifySoName((char *)data->libraryPath);

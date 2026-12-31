@@ -1,9 +1,3 @@
-//
-// Created by reveny on 10/07/2023.
-// Inspired by riru and zygisk
-// This is a single header library
-//
-
 #include <c++/v1/cstdint>
 #include <link.h>
 #include <sys/mman.h>

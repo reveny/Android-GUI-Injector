@@ -1,6 +1,3 @@
-//
-// Created by reveny on 5/17/24.
-//
 #pragma once
 
 #include <android/log.h>
@@ -25,10 +22,8 @@ inline void CustomLog(daLogType type, const char* tag, const char* message, ...)
     va_start(arg, message);
     vsnprintf(msg, 256, message, arg);
 
-    // Print to logcat
     (void)__android_log_print(type, tag, "%s", msg);
 
-    // Add to vector so we can print later
     log_messages.push_back(msg);
 }
 

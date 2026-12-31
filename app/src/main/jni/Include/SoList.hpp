@@ -1,6 +1,3 @@
-// Idea from https://github.com/LSPosed/NativeDetector/blob/master/app/src/main/jni/solist.cpp
-// Modified by reveny
-
 #pragma once
 
 #include <xdl.h>
@@ -60,7 +57,7 @@ namespace SoList
         for (auto *iter = solist; iter; iter = iter->get_next()) {
             if (iter->get_name() && iter->get_path() && strstr(iter->get_path(), target_name)) {
                 LOGI("[+] solist_nullify: [%s] [%s]\n", iter->get_name(), iter->get_path());
-                //iter->nullify_name(); // crash, not needed
+
                 iter->nullify_path();
             }
         }

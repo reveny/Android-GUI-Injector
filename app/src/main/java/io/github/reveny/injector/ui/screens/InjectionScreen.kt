@@ -184,7 +184,7 @@ fun InjectionScreen(modifier: Modifier = Modifier) {
         val data = InjectorData().apply {
             packageName = selectedPackage
             launcherActivity = Utility.getLaunchActivity(context, selectedPackage)
-            setLibraryPath(trimmedPath)
+            libraryPath = trimmedPath
             isShouldAutoLaunch = autoLaunch
             isShouldKillBeforeLaunch = killBeforeLaunch
         }

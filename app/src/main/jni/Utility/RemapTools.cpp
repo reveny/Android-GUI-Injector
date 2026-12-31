@@ -1,6 +1,3 @@
-//
-// Created by reveny on 5/30/24.
-//
 #include <Include/RemapTools.hpp>
 #include <Include/Logger.hpp>
 
@@ -17,7 +14,6 @@ std::vector<RemapTools::MapInfo> RemapTools::ListModulesWithName(pid_t pid, std:
     return returnVal;
 }
 
-// https://github.com/LSPosed/LSPlt/blob/a674793be6bc060b6d695c0cb481e8262c763885/lsplt/src/main/jni/lsplt.cc#L245
 std::vector<RemapTools::MapInfo> RemapTools::ListModulesNew(pid_t pid) {
     constexpr static auto kPermLength = 5;
     constexpr static auto kMapEntry = 7;
@@ -80,11 +76,9 @@ void RemapTools::RemapLibrary(std::string name) {
         }
         LOGI("Allocated at address %p with size of %zu", map, size);
 
-        // Copy to new location
         std::memmove(map, address, size);
         mremap(map, size, size, MREMAP_MAYMOVE | MREMAP_FIXED, info.start);
 
-        // Reapply protection
         mprotect((void *)info.start, size, info.perms);
     }
 }

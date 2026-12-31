@@ -1,7 +1,3 @@
-//
-// Created by reveny on 5/17/24.
-//
-
 #include <sys/system_properties.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -22,14 +18,13 @@ std::string NativeBridge::GetNativeBridge() {
 int NativeBridge::LoadNativeBridge(std::shared_ptr<RemoteProcess> process, void *data, size_t length) {
     sleep(1);
 
-    errno = 0; // Reset Errno
+    errno = 0;
     uintptr_t native_bridge = process->call(dlopen, process->RemoteString("libhoudini.so"), RTLD_NOW);
     if (native_bridge == 0x0) {
-        // Check which library is responsible for native bridge
+
         std::string native = GetNativeBridge();
         LOGI("[+] libhoudini.so does not exist, using %s instead (Error: %s)", native.c_str(), strerror(errno));
 
-        // Set new native bridge
         native_bridge = process->call(dlopen, process->RemoteString(native.c_str()), RTLD_NOW);
     }
 
@@ -39,14 +34,12 @@ int NativeBridge::LoadNativeBridge(std::shared_ptr<RemoteProcess> process, void 
     }
     LOGI("[+] Got native bridge handle: %p", native_bridge);
 
-    // Get native bridge structure
     uintptr_t nb_callbacks = process->call(dlsym, native_bridge, process->RemoteString("NativeBridgeItf"));
     if (nb_callbacks) {
-        // Read libhoudini version
+
         int version = RevMemory::Read<int>(process->GetPID(), nb_callbacks, sizeof(uint32_t));
         LOGI("[+] Found libhoudini version: %d", version);
 
-        // Since we can't just access the struct, we need to read the data from memory
         NativeBridgeCallbacks nb_local_read = RevMemory::Read<NativeBridgeCallbacks>(process->GetPID(), nb_callbacks, sizeof(uintptr_t) * 18);
 
         LOGI("[+] NativeBridge: loadLibrary: %p", nb_local_read.loadLibrary);
@@ -69,7 +62,6 @@ int NativeBridge::LoadNativeBridge(std::shared_ptr<RemoteProcess> process, void 
         std::string path = "/proc/" + std::to_string(process->GetPID()) + "/fd/" + std::to_string(fd);
         LOGI("[+] NativeBridge: Path: %s", path.c_str());
 
-        // Changes in android 8 and above
         errno = 0;
         uintptr_t library_handle = 0x0;
         int api_level = android_get_device_api_level();
@@ -86,8 +78,6 @@ int NativeBridge::LoadNativeBridge(std::shared_ptr<RemoteProcess> process, void 
             return -1;
         }
 
-        // No JNI_OnLoad support here for now, use proxy if you need the jni calling.
-        // I generally recommend to use proxy instead of native bridge for emulator injection.
     }
 
     return 1;

@@ -1,6 +1,3 @@
-//
-// Created by reveny on 5/17/24.
-//
 #pragma once
 
 #include <cstdio>
@@ -15,7 +12,7 @@
 #include <ELFUtil.hpp>
 
 namespace RevMemory {
-    // https://chromium.googlesource.com/chromiumos/docs/+/master/constants/syscalls.md
+
     #if defined(__arm__)
         #define process_vm_readv_syscall 376
         #define process_vm_writev_syscall 377

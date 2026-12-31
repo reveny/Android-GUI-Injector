@@ -1,6 +1,3 @@
-//
-// Created by reveny on 5/30/24.
-//
 #pragma once
 
 #include <ELFUtil.hpp>

@@ -5,10 +5,6 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.charset.StandardCharsets
 
-/**
- * Patches strings in Android's compiled binary XML (AXML) string pool.
- * Supports both UTF-8 (FLAG_UTF8 = 0x100) and UTF-16LE string pools emitted by aapt2.
- */
 class AxmlPatcher(rawBytes: ByteArray) {
 
     var bytes: ByteArray = rawBytes
@@ -25,10 +21,6 @@ class AxmlPatcher(rawBytes: ByteArray) {
         private const val STRING_INDICES_OFFSET = 7 * 4
     }
 
-    /**
-     * Clears android:testOnly="true" (injected by Android Studio Run) so PackageInstaller
-     * accepts the repackaged APK without requiring `adb install -t`.
-     */
     fun clearTestOnlyFlag() {
         val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
         var testOnlyStrIndex = -1
@@ -48,7 +40,7 @@ class AxmlPatcher(rawBytes: ByteArray) {
                     }
                 }
             } else if (type == RES_XML_START_ELEMENT_TYPE && testOnlyStrIndex >= 0) {
-                // Header (16) + ns(4) + name(4) + attrStart(2) + attrSize(2) + attrCount(2)
+
                 val attrStart = buffer.getShort(offset + 24).toInt() and 0xFFFF
                 val attrSize = buffer.getShort(offset + 26).toInt() and 0xFFFF
                 val attrCount = buffer.getShort(offset + 28).toInt() and 0xFFFF
@@ -101,7 +93,6 @@ class AxmlPatcher(rawBytes: ByteArray) {
         }
         if (!changed) return false
 
-        // Preserve any style data at the end of the string pool chunk
         val stylesData = if (styleCount > 0 && stylesStartRel > 0) {
             val absStylesStart = start + stylesStartRel
             val chunkEnd = start + chunkSize
@@ -111,7 +102,7 @@ class AxmlPatcher(rawBytes: ByteArray) {
         }
 
         val baos = AlignedByteArrayOutputStream()
-        // Write everything before string data
+
         baos.write(bytes, 0, stringsStart)
 
         val newOffsets = IntArray(stringCount)
@@ -137,7 +128,6 @@ class AxmlPatcher(rawBytes: ByteArray) {
         val newChunkSize = baos.size() - start
         val sizeDiff = newChunkSize - chunkSize
 
-        // Patch headers in-place
         val outBuf = ByteBuffer.wrap(baos.rawBuffer).order(ByteOrder.LITTLE_ENDIAN)
         outBuf.putInt(CHUNK_SIZE_OFFSET, buffer.getInt(CHUNK_SIZE_OFFSET) + sizeDiff)
         outBuf.putInt(start + CHUNK_SIZE_OFFSET, newChunkSize)
@@ -148,7 +138,6 @@ class AxmlPatcher(rawBytes: ByteArray) {
             outBuf.putInt(start + STRING_INDICES_OFFSET + i * 4, newOffsets[i])
         }
 
-        // Write remaining AXML chunks after string pool
         val nextChunk = start + chunkSize
         baos.write(bytes, nextChunk, bytes.size - nextChunk)
 
@@ -158,11 +147,10 @@ class AxmlPatcher(rawBytes: ByteArray) {
 
     private fun readUtf8String(data: ByteArray, offset: Int): String {
         var pos = offset
-        // Skip UTF-16 character length (1 or 2 bytes)
+
         val first = data[pos].toInt() and 0xFF
         pos += if ((first and 0x80) != 0) 2 else 1
 
-        // Read UTF-8 byte length (1 or 2 bytes)
         val b0 = data[pos].toInt() and 0xFF
         val byteLen = if ((b0 and 0x80) != 0) {
             val b1 = data[pos + 1].toInt() and 0xFF

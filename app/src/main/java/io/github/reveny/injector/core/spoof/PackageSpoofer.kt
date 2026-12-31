@@ -95,7 +95,9 @@ object PackageSpoofer {
         JarMap.open(sourceApk, false).use { jar ->
             val manifestEntry = jar.getJarEntry(ANDROID_MANIFEST)
                 ?: error("AndroidManifest.xml not found in APK")
-            val axml = AxmlPatcher(jar.getRawData(manifestEntry))
+            val manifestBytes = jar.getRawData(manifestEntry)
+                ?: error("Failed to read AndroidManifest.xml from APK")
+            val axml = AxmlPatcher(manifestBytes)
             val patched = axml.patchStrings { str ->
                 when (str) {
                     currentPkg -> newPackageName
@@ -234,15 +236,14 @@ object PackageSpoofer {
 
     suspend fun launchNewPackage(activity: Activity, newPackageName: String) {
         withContext(Dispatchers.Main) {
-            // Wait briefly for our activity to return to foreground after PackageInstaller closes
-            // so Android does not block the launch as a background activity start.
+
             if (activity is LifecycleOwner) {
                 withTimeoutOrNull(2000L) {
                     @Suppress("DEPRECATION")
                     activity.lifecycle.whenResumed { }
                 }
             }
-            // Wait briefly for PackageManager to publish the newly installed launch intent
+
             var launchIntent: Intent? = null
             repeat(10) {
                 launchIntent = activity.packageManager.getLaunchIntentForPackage(newPackageName)
@@ -273,7 +274,7 @@ object PackageSpoofer {
         try {
             context.unregisterReceiver(receiver)
         } catch (_: IllegalArgumentException) {
-            // Already unregistered
+
         }
     }
 }

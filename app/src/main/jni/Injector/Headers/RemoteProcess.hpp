@@ -1,6 +1,3 @@
-//
-// Created by reveny on 5/17/24.
-//
 #pragma once
 
 #include <cstdarg>
@@ -51,14 +48,12 @@ public:
     bool Write(uintptr_t addr, const void *buf, size_t len);
     bool Read(uintptr_t addr, void *buf, size_t len);
 
-    // Call Template
     template<class FuncPtr, class ...Args>
     uintptr_t call(FuncPtr sym, Args && ...args) {
         auto addr = reinterpret_cast<uintptr_t>(sym);
         return CallVararg(addr, sizeof...(args), std::forward<Args>(args)...);
     }
 
-    // Absolute Call Template
     template<class FuncPtr, class ...Args>
     uintptr_t a_call(FuncPtr sym, Args && ...args) {
         auto addr = reinterpret_cast<uintptr_t>(sym);

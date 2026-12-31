@@ -1,6 +1,3 @@
-//
-// Created by reveny on 5/17/24.
-//
 #pragma once
 
 #include <jni.h>
