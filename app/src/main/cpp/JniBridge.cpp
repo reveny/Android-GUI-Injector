@@ -1,6 +1,11 @@
+#include <cerrno>
+#include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <jni.h>
 #include <string>
+#include <sys/stat.h>
+#include <sys/xattr.h>
 #include <unistd.h>
 
 #include "Injector.hpp"
@@ -35,6 +40,109 @@ static bool GetJavaBool(JNIEnv* env, jobject obj, const char* methodName)
     return env->CallBooleanMethod(obj, mid) == JNI_TRUE;
 }
 
+static bool CopyFile(const std::string& srcPath, const std::string& dstPath)
+{
+    FILE* src = fopen(srcPath.c_str(), "rb");
+    if (!src)
+    {
+        NativeLog::Error("Failed to open source library %s: %s", srcPath.c_str(), strerror(errno));
+        return false;
+    }
+
+    FILE* dst = fopen(dstPath.c_str(), "wb");
+    if (!dst)
+    {
+        NativeLog::Error("Failed to open staging path %s: %s", dstPath.c_str(), strerror(errno));
+        fclose(src);
+        return false;
+    }
+
+    char buffer[16384];
+    size_t bytesRead = 0;
+    bool ok = true;
+    while ((bytesRead = fread(buffer, 1, sizeof(buffer), src)) > 0)
+    {
+        if (fwrite(buffer, 1, bytesRead, dst) != bytesRead)
+        {
+            NativeLog::Error("Failed writing staged library %s: %s", dstPath.c_str(), strerror(errno));
+            ok = false;
+            break;
+        }
+    }
+
+    if (ferror(src))
+    {
+        NativeLog::Error("Failed reading source library %s: %s", srcPath.c_str(), strerror(errno));
+        ok = false;
+    }
+
+    fclose(src);
+    fclose(dst);
+    return ok;
+}
+
+static std::string StageLibrary(const std::string& sourcePath, const std::string& packageName, bool copyToCache)
+{
+    size_t slash = sourcePath.find_last_of('/');
+    std::string fileName = (slash == std::string::npos) ? sourcePath : sourcePath.substr(slash + 1);
+    if (fileName.empty())
+    {
+        NativeLog::Error("Invalid library filename in path: %s", sourcePath.c_str());
+        return "";
+    }
+
+    std::string stagedPath;
+    struct stat appDirStat{};
+    bool hasAppOwner = false;
+
+    if (copyToCache)
+    {
+        std::string appDataDir = "/data/data/" + packageName;
+        std::string cacheDir = appDataDir + "/cache";
+        hasAppOwner = (stat(appDataDir.c_str(), &appDirStat) == 0);
+        mkdir(cacheDir.c_str(), 0771);
+        if (hasAppOwner)
+        {
+            (void)chown(cacheDir.c_str(), appDirStat.st_uid, appDirStat.st_gid);
+        }
+        stagedPath = cacheDir + "/" + fileName;
+    }
+    else
+    {
+        stagedPath = "/data/local/tmp/" + fileName;
+    }
+
+    if (sourcePath != stagedPath)
+    {
+        if (!CopyFile(sourcePath, stagedPath))
+        {
+            return "";
+        }
+        NativeLog::Info("Staged %s -> %s", sourcePath.c_str(), stagedPath.c_str());
+    }
+
+    if (copyToCache && hasAppOwner)
+    {
+        if (chown(stagedPath.c_str(), appDirStat.st_uid, appDirStat.st_gid) != 0)
+        {
+            NativeLog::Warn("chown failed on %s: %s", stagedPath.c_str(), strerror(errno));
+        }
+    }
+
+    if (chmod(stagedPath.c_str(), 0755) != 0)
+    {
+        NativeLog::Warn("chmod 0755 failed on %s: %s", stagedPath.c_str(), strerror(errno));
+    }
+
+    static constexpr const char* SELINUX_CONTEXT = "u:object_r:apk_data_file:s0";
+    if (setxattr(stagedPath.c_str(), "security.selinux", SELINUX_CONTEXT, strlen(SELINUX_CONTEXT) + 1, 0) != 0)
+    {
+        NativeLog::Warn("setxattr selinux failed on %s: %s", stagedPath.c_str(), strerror(errno));
+    }
+
+    return stagedPath;
+}
+
 extern "C" JNIEXPORT jint JNICALL
 Java_io_github_reveny_injector_core_Native_Inject(JNIEnv* env, jclass, jobject data)
 {
@@ -46,10 +154,9 @@ Java_io_github_reveny_injector_core_Native_Inject(JNIEnv* env, jclass, jobject d
     }
 
     std::string packageName = GetJavaString(env, data, "getPackageName");
-    std::string launcherActivity = GetJavaString(env, data, "getLauncherActivity");
     std::string libraryPath = GetJavaString(env, data, "getLibraryPath");
     bool shouldAutoLaunch = GetJavaBool(env, data, "isShouldAutoLaunch");
-    bool shouldKillBeforeLaunch = GetJavaBool(env, data, "isShouldKillBeforeLaunch");
+    bool copyToCache = GetJavaBool(env, data, "isCopyToCache");
 
     if (packageName.empty() || libraryPath.empty())
     {
@@ -63,17 +170,10 @@ Java_io_github_reveny_injector_core_Native_Inject(JNIEnv* env, jclass, jobject d
         return -1;
     }
 
-    if (shouldKillBeforeLaunch)
+    std::string stagedPath = StageLibrary(libraryPath, packageName, copyToCache);
+    if (stagedPath.empty())
     {
-        std::string killCmd = "am force-stop " + packageName;
-        (void)system(killCmd.c_str());
-        usleep(300000);
-    }
-
-    if (shouldAutoLaunch && !launcherActivity.empty())
-    {
-        std::string launchCmd = "am start -n " + launcherActivity;
-        (void)system(launchCmd.c_str());
+        return -1;
     }
 
     pid_t pid = ProcessMaps::FindProcessId(packageName.c_str());
@@ -92,8 +192,8 @@ Java_io_github_reveny_injector_core_Native_Inject(JNIEnv* env, jclass, jobject d
         return -1;
     }
 
-    NativeLog::Info("Injecting %s into %s (pid=%d)", libraryPath.c_str(), packageName.c_str(), pid);
-    return Injector::Inject(pid, libraryPath.c_str()) ? 0 : -1;
+    NativeLog::Info("Injecting %s into %s (pid=%d)", stagedPath.c_str(), packageName.c_str(), pid);
+    return Injector::Inject(pid, stagedPath.c_str()) ? 0 : -1;
 }
 
 extern "C" JNIEXPORT jobjectArray JNICALL

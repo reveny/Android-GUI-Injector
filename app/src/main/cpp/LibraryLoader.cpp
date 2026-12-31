@@ -17,6 +17,22 @@ static constexpr const char* LINKER_MODULE_NAME = "linker64";
 static constexpr const char* LINKER_MODULE_NAME = "linker";
 #endif
 
+static void LogRemoteDlError(pid_t pid)
+{
+    uintptr_t errAddr = RemoteProcess::Call(pid, reinterpret_cast<uintptr_t>(dlerror), 0);
+    if (errAddr == 0 || errAddr == static_cast<uintptr_t>(-1)) return;
+
+    char errBuf[256] = {};
+    if (RemoteProcess::Read(pid, errAddr, errBuf, sizeof(errBuf) - 1))
+    {
+        errBuf[sizeof(errBuf) - 1] = '\0';
+        if (errBuf[0] != '\0')
+        {
+            NativeLog::Error("Remote dlerror: %s", errBuf);
+        }
+    }
+}
+
 uintptr_t LibraryLoader::Load(pid_t pid, const char* libraryPath)
 {
     uintptr_t pathAddress = RemoteProcess::RemoteString(pid, libraryPath);
@@ -26,20 +42,23 @@ uintptr_t LibraryLoader::Load(pid_t pid, const char* libraryPath)
         return 0x0;
     }
 
-    void* localNamespaceFunction = dlsym(RTLD_DEFAULT, EXPORTED_NAMESPACE_FUNCTION);
-    if (!localNamespaceFunction)
+    void* remoteNamespaceFunction = ProcessMaps::FindRemoteSymbol(pid, LINKER_MODULE_NAME, EXPORTED_NAMESPACE_FUNCTION);
+    if (!remoteNamespaceFunction)
     {
-        NativeLog::Warn("Failed to resolve %s locally, falling back to dlopen", EXPORTED_NAMESPACE_FUNCTION);
-        return RemoteProcess::Call(pid, reinterpret_cast<uintptr_t>(dlopen), 2, pathAddress,
-                                   static_cast<uintptr_t>(RTLD_NOW));
+        void* localNamespaceFunction = dlsym(RTLD_DEFAULT, EXPORTED_NAMESPACE_FUNCTION);
+        if (localNamespaceFunction)
+        {
+            remoteNamespaceFunction = ProcessMaps::GetRemoteFuncAddr(pid, LINKER_MODULE_NAME, localNamespaceFunction);
+        }
     }
 
-    void* remoteNamespaceFunction = ProcessMaps::GetRemoteFuncAddr(pid, LINKER_MODULE_NAME, localNamespaceFunction);
     if (!remoteNamespaceFunction)
     {
         NativeLog::Warn("Failed to resolve %s remotely, falling back to dlopen", EXPORTED_NAMESPACE_FUNCTION);
-        return RemoteProcess::Call(pid, reinterpret_cast<uintptr_t>(dlopen), 2, pathAddress,
-                                   static_cast<uintptr_t>(RTLD_NOW));
+        uintptr_t handle = RemoteProcess::Call(pid, reinterpret_cast<uintptr_t>(dlopen), 2, pathAddress,
+                                               static_cast<uintptr_t>(RTLD_NOW));
+        if (handle == 0 || handle == static_cast<uintptr_t>(-1)) LogRemoteDlError(pid);
+        return handle;
     }
 
     uintptr_t defaultNamespace = RemoteProcess::CallAbsolute(pid, reinterpret_cast<uintptr_t>(remoteNamespaceFunction), 1,
@@ -47,8 +66,10 @@ uintptr_t LibraryLoader::Load(pid_t pid, const char* libraryPath)
     if (defaultNamespace == 0 || defaultNamespace == static_cast<uintptr_t>(-1))
     {
         NativeLog::Warn("Failed to get %s namespace, falling back to dlopen", SYSTEM_NAMESPACE_NAME);
-        return RemoteProcess::Call(pid, reinterpret_cast<uintptr_t>(dlopen), 2, pathAddress,
-                                   static_cast<uintptr_t>(RTLD_NOW));
+        uintptr_t handle = RemoteProcess::Call(pid, reinterpret_cast<uintptr_t>(dlopen), 2, pathAddress,
+                                               static_cast<uintptr_t>(RTLD_NOW));
+        if (handle == 0 || handle == static_cast<uintptr_t>(-1)) LogRemoteDlError(pid);
+        return handle;
     }
 
     uintptr_t infoAddress = RemoteProcess::Call(pid, reinterpret_cast<uintptr_t>(malloc), 1,
@@ -69,6 +90,11 @@ uintptr_t LibraryLoader::Load(pid_t pid, const char* libraryPath)
     }
 
     NativeLog::Info("Loading %s with default namespace %p", libraryPath, reinterpret_cast<void*>(defaultNamespace));
-    return RemoteProcess::Call(pid, reinterpret_cast<uintptr_t>(android_dlopen_ext), 3, pathAddress,
-                               static_cast<uintptr_t>(RTLD_NOW), infoAddress);
+    uintptr_t handle = RemoteProcess::Call(pid, reinterpret_cast<uintptr_t>(android_dlopen_ext), 3, pathAddress,
+                                           static_cast<uintptr_t>(RTLD_NOW), infoAddress);
+    if (handle == 0 || handle == static_cast<uintptr_t>(-1))
+    {
+        LogRemoteDlError(pid);
+    }
+    return handle;
 }

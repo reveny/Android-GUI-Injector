@@ -73,6 +73,9 @@
     <string name="launch_section">Inicialização</string>
     <string name="auto_launch">Inicialização automática</string>
     <string name="kill_before_launch">Encerrar antes de iniciar</string>
+    <string name="staging_section">Diretório temporário</string>
+    <string name="staging_data_local_tmp">/data/local/tmp</string>
+    <string name="staging_app_cache">Cache do app</string>
     <string name="inject_action">Injetar</string>
     <string name="error_select_package">Selecione um pacote de destino</string>
     <string name="error_select_library">Selecione uma biblioteca .so</string>

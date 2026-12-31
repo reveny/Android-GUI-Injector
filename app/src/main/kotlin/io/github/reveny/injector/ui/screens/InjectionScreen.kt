@@ -31,9 +31,12 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Dangerous
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -46,6 +49,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -131,6 +136,7 @@ fun InjectionScreen(modifier: Modifier = Modifier) {
 
     var autoLaunch by rememberSaveable { mutableStateOf(false) }
     var killBeforeLaunch by rememberSaveable { mutableStateOf(false) }
+    var copyToCache by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(context) {
         installedApps = withContext(Dispatchers.IO) {
@@ -182,11 +188,12 @@ fun InjectionScreen(modifier: Modifier = Modifier) {
         }
 
         val data = InjectorData().apply {
-            packageName = selectedPackage
-            launcherActivity = Utility.getLaunchActivity(context, selectedPackage)
-            libraryPath = trimmedPath
-            isShouldAutoLaunch = autoLaunch
-            isShouldKillBeforeLaunch = killBeforeLaunch
+            this.packageName = selectedPackage
+            this.launcherActivity = Utility.getLaunchActivity(context, selectedPackage)
+            this.libraryPath = trimmedPath
+            this.isShouldAutoLaunch = autoLaunch
+            this.isShouldKillBeforeLaunch = killBeforeLaunch
+            this.isCopyToCache = copyToCache
         }
 
         LogManager.AddLog("Starting Injection...")
@@ -378,6 +385,60 @@ fun InjectionScreen(modifier: Modifier = Modifier) {
                     },
                     position = GroupPosition.BOTTOM
                 )
+            }
+
+            item(key = "section_staging") {
+                ExpressiveSectionHeader(title = stringResource(R.string.staging_section))
+            }
+
+            item(key = "staging_directory") {
+                ExpressiveGroupSurface(position = GroupPosition.SINGLE) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+                    ) {
+                        ToggleButton(
+                            checked = !copyToCache,
+                            onCheckedChange = { if (it) copyToCache = false },
+                            modifier = Modifier.weight(1f),
+                            shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Storage,
+                                contentDescription = null,
+                                modifier = Modifier.size(ToggleButtonDefaults.IconSize)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.staging_data_local_tmp),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        ToggleButton(
+                            checked = copyToCache,
+                            onCheckedChange = { if (it) copyToCache = true },
+                            modifier = Modifier.weight(1f),
+                            shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Folder,
+                                contentDescription = null,
+                                modifier = Modifier.size(ToggleButtonDefaults.IconSize)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.staging_app_cache),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
             }
         }
     }

@@ -74,6 +74,9 @@
     <string name="launch_section">Launch</string>
     <string name="auto_launch">Auto Launch</string>
     <string name="kill_before_launch">Kill before Auto Launch</string>
+    <string name="staging_section">Staging Directory</string>
+    <string name="staging_data_local_tmp">/data/local/tmp</string>
+    <string name="staging_app_cache">App cache</string>
     <string name="inject_action">Inject</string>
     <string name="error_select_package">Please select a target package</string>
     <string name="error_select_library">Please select a .so library</string>
