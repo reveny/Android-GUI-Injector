@@ -35,3 +35,6 @@ If you want to contribute, feel free to open a pull request. Translations of the
   
 # Screenshots
 <img src="https://github.com/reveny/Android-Injector/blob/main/art/preview.png" width="350">
+
+# License
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
