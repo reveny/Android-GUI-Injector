@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="Home">Início</string>
+
+    <string name="about_view_source_code"><![CDATA[Direitos de autor © %1$s<br/>Junte-se ao nosso canal %2$s]]></string>
+    <string name="info_api_version">Versão da API</string>
+    <string name="info_framework_version">Versão do framework</string>
+    <string name="info_manager_package_name">Nome do pacote do gestor</string>
+    <string name="info_system_version">Versão do sistema</string>
+    <string name="info_package_name">Nome do pacote</string>
+    <string name="info_device">Dispositivo</string>
+    <string name="info_system_abi">ABI do sistema</string>
+    <string name="info_system_root">Sistema root</string>
+    <string name="info_is_rooted">Com root</string>
+    <string name="info_is_emulator">Emulador</string>
+
+    <string name="Settings">Definições</string>
+    <string name="about">Sobre</string>
+    <string name="dark_theme">Tema escuro</string>
+    <string name="theme_follow_system">Seguir o sistema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="pure_black_dark_theme">Tema escuro com preto puro</string>
+    <string name="pure_black_dark_theme_summary">Usar superfícies em preto puro quando o tema escuro estiver ativado</string>
+    <string name="settings_group_theme">Tema</string>
+    <string name="theme_color">Cor do tema</string>
+    <string name="theme_color_system">Cor dinâmica</string>
+    <string name="theme_color_system_summary">Usar as cores da imagem de fundo do sistema</string>
+    <string name="settings_group_system">Sistema</string>
+    <string name="settings_language">Idioma</string>
+
+    <string name="color_sakura">Sakura</string>
+    <string name="color_red">Vermelho</string>
+    <string name="color_pink">Rosa</string>
+    <string name="color_purple">Roxo</string>
+    <string name="color_deep_purple">Roxo-escuro</string>
+    <string name="color_indigo">Índigo</string>
+    <string name="color_blue">Azul</string>
+    <string name="color_light_blue">Azul-claro</string>
+    <string name="color_cyan">Ciano</string>
+    <string name="color_teal">Verde-azulado</string>
+    <string name="color_green">Verde</string>
+    <string name="color_light_green">Verde-claro</string>
+    <string name="color_lime">Lima</string>
+    <string name="color_yellow">Amarelo</string>
+    <string name="color_amber">Âmbar</string>
+    <string name="color_orange">Laranja</string>
+    <string name="color_deep_orange">Laranja-escuro</string>
+    <string name="color_brown">Castanho</string>
+    <string name="color_blue_grey">Azul-acinzentado</string>
+
+    <string name="overview">Visão geral</string>
+    <string name="logs">Registos</string>
+    <string name="injection">Injeção</string>
+
+    <string name="root_granted">Acesso root concedido</string>
+    <string name="root_not_granted">Acesso root não concedido</string>
+    <string name="root_granted_subtitle">Pronto para injetar bibliotecas partilhadas nos processos de destino</string>
+    <string name="root_not_granted_subtitle">Conceda permissão root para ativar a injeção em processos</string>
+    <string name="retry_root">Tentar novamente</string>
+    <string name="device_environment">Dispositivo e ambiente</string>
+    <string name="yes">Sim</string>
+    <string name="no">Não</string>
+    <string name="none">Nenhum</string>
+    <string name="not_detected">Não detetado</string>
+
+    <string name="target_section">Destino</string>
+    <string name="select_target_package">Selecionar pacote de destino</string>
+    <string name="search_apps">Pesquisar aplicações instaladas…</string>
+    <string name="no_apps_found">Nenhuma aplicação correspondente encontrada</string>
+    <string name="library_path">Caminho da biblioteca (.so)</string>
+    <string name="pick_library">Explorar</string>
+    <string name="launch_section">Arranque</string>
+    <string name="auto_launch">Arranque automático</string>
+    <string name="kill_before_launch">Terminar antes do arranque automático</string>
+    <string name="staging_section">Diretório temporário</string>
+    <string name="staging_data_local_tmp">/data/local/tmp</string>
+    <string name="staging_app_cache">Cache da aplicação</string>
+    <string name="inject_action">Injetar</string>
+    <string name="error_select_package">Selecione um pacote de destino</string>
+    <string name="error_select_library">Selecione uma biblioteca .so</string>
+    <string name="error_invalid_file">Tipo de ficheiro inválido. Selecione um ficheiro .so.</string>
+    <string name="error_no_root">Acesso root não concedido. Conceda-o e tente novamente.</string>
+
+    <string name="logs_empty_title">Ainda sem registos</string>
+    <string name="logs_empty_subtitle">O estado do root e o resultado da injeção aparecerão aqui.</string>
+    <string name="copy_logs">Copiar registos</string>
+    <string name="clear_logs">Limpar registos</string>
+    <string name="logs_copied">Registos copiados para a área de transferência</string>
+    <string name="close">Fechar</string>
+    <string name="github">GitHub</string>
+    <string name="telegram">Telegram</string>
+    <string name="navigate_back">Voltar</string>
+
+    <string name="spoof_title">Tornar aleatório o nome do pacote</string>
+    <string name="spoof_prompt_title">Tornar aleatório o nome do pacote?</string>
+    <string name="spoof_prompt_body">Volte a empacotar e instale o Injector com um nome de pacote aleatório para ajudar a ocultá-lo da deteção. Também pode fazê-lo a qualquer momento nas Definições.</string>
+    <string name="spoof_action">Tornar aleatório</string>
+    <string name="spoof_skip">Ignorar</string>
+    <string name="spoof_working_title">A reempacotar a aplicação…</string>
+    <string name="spoof_working_body">A alterar o manifesto, a gerar a chave de assinatura e a preparar o instalador…</string>
+    <string name="spoof_cancelled">Instalação cancelada</string>
+    <string name="uninstall_old_title">Desinstalar a aplicação anterior?</string>
+    <string name="uninstall_old_body">O Injector está agora instalado como %1$s. Pretende desinstalar o pacote anterior (%2$s)?</string>
+    <string name="uninstall_action">Desinstalar</string>
+    <string name="later">Mais tarde</string>
+</resources>
