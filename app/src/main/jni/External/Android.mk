@@ -22,8 +22,8 @@ LOCAL_EXPORT_C_INCLUDES := $(LOCAL_C_INCLUDES)
 LOCAL_CFLAGS := -Wall -Wextra -Werror -fvisibility=hidden
 LOCAL_CPPFLAGS := -std=c++20
 LOCAL_SRC_FILES := \
-    lsplt/lsplt/src/main/jni/elf_util.cc \
-    lsplt/lsplt/src/main/jni/lsplt.cc
+    LSPlt/lsplt/src/main/jni/elf_util.cc \
+    LSPlt/lsplt/src/main/jni/lsplt.cc
 include $(BUILD_STATIC_LIBRARY)
 
 CWD := $(LOCAL_PATH)

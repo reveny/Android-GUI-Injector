@@ -1,39 +1,57 @@
-@file:Suppress("UNUSED_EXPRESSION")
-
-import com.android.build.api.dsl.Packaging
-import java.time.Instant
-
 plugins {
-    alias(libs.plugins.agp.app)
-    alias(libs.plugins.nav.safeargs)
-    alias(libs.plugins.autoresconfig)
-    alias(libs.plugins.materialthemebuilder)
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
 }
 
-val defaultManagerPackageName: String by rootProject.extra
-
 android {
+    namespace = "io.github.reveny.injector"
+    compileSdk = 37
+    ndkVersion = "27.0.12077973"
+
+    defaultConfig {
+        applicationId = "io.github.reveny.injector"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 3
+        versionName = "3.0.0"
+
+        ndk {
+            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+        }
+    }
+
+    externalNativeBuild {
+        ndkBuild {
+            path = file("src/main/jni/Build/Android.mk")
+        }
+    }
+
     buildFeatures {
-        viewBinding = true
+        compose = true
         buildConfig = true
     }
 
-    defaultConfig {
-        applicationId = defaultManagerPackageName
-        buildConfigField("long", "BUILD_TIME", Instant.now().epochSecond.toString())
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
     }
 
-    fun Packaging.() {
-        resources.excludes.add("META-INF/*")
+    dependenciesInfo {
+        includeInApk = false
     }
-
-    dependenciesInfo.includeInApk = false
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles("proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
         debug {
             isMinifyEnabled = false
@@ -41,68 +59,36 @@ android {
         }
     }
 
-    namespace = defaultManagerPackageName
-}
-
-autoResConfig {
-    generateClass = true
-    generateRes = false
-    generatedClassFullName = "io.github.reveny.injector.util.LangList"
-    generatedArrayFirstItem = "SYSTEM"
-}
-
-materialThemeBuilder {
-    themes {
-        for ((name, color) in listOf(
-            "Red" to "F44336",
-            "Pink" to "E91E63",
-            "Purple" to "9C27B0",
-            "DeepPurple" to "673AB7",
-            "Indigo" to "3F51B5",
-            "Blue" to "2196F3",
-            "LightBlue" to "03A9F4",
-            "Cyan" to "00BCD4",
-            "Teal" to "009688",
-            "Green" to "4FAF50",
-            "LightGreen" to "8BC3A4",
-            "Lime" to "CDDC39",
-            "Yellow" to "FFEB3B",
-            "Amber" to "FFC107",
-            "Orange" to "FF9800",
-            "DeepOrange" to "FF5722",
-            "Brown" to "795548",
-            "BlueGrey" to "607D8F",
-            "Sakura" to "FF9CA8"
-        )) {
-            create("Material$name") {
-                lightThemeFormat = "ThemeOverlay.Light.%s"
-                darkThemeFormat = "ThemeOverlay.Dark.%s"
-                primaryColor = "#$color"
-            }
-        }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    generatePalette = true
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = false
+    }
 }
+
 dependencies {
+    // Official AndroidX Core & Lifecycle
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
+
+    // Official Jetpack Compose & Material 3 Expressive
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // Root shell & IPC (topjohnwu/libsu, scoped to com.github.topjohnwu.libsu)
     implementation(libs.libsu.core)
     implementation(libs.libsu.service)
-    implementation(libs.libsu.nio)
-
-    /** Material 3 'UI' Implementations */
-    implementation(libs.bundles.materialui)
-    /** AndroidX Implementations */
-    implementation(libs.bundles.androidx)
-    /** SSL / HTTPS Implementations */
-    implementation(libs.gson)
-    implementation(libs.okhttp)
-    implementation(libs.okhttp.dnsoverhttps)
-    implementation(libs.okhttp.logging.interceptor)
-    implementation(libs.core)
-}
-
-configurations.all {
-    exclude("org.jetbrains", "annotations")
-    exclude("androidx.appcompat", "appcompat")
-    exclude("org.jetbrains.kotlin", "kotlin-stdlib-jdk7")
-    exclude("org.jetbrains.kotlin", "kotlin-stdlib-jdk8")
 }

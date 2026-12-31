@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">GUI Injector</string>
+    <string name="app_name" translatable="false">Injector</string>
     <string name="Home">Home</string>
 
     <string name="about_view_source_code"><![CDATA[Copyright © %1$s<br/>Join our %2$s channel]]></string>
@@ -7,6 +7,7 @@
     <string name="info_framework_version">Framework version</string>
     <string name="info_manager_package_name">Manager package name</string>
     <string name="info_system_version">System version</string>
+    <string name="info_package_name">Package name</string>
     <string name="info_device">Device</string>
     <string name="info_system_abi">System ABI</string>
     <string name="info_system_root">Root System</string>
@@ -14,11 +15,18 @@
     <string name="info_is_emulator">Emulator</string>
 
     <string name="Settings">Settings</string>
+    <string name="about">About</string>
+    <string name="dark_theme">Dark theme</string>
+    <string name="theme_follow_system">Follow system</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
     <string name="pure_black_dark_theme">Black dark theme</string>
-    <string name="pure_black_dark_theme_summary">Use the pure black theme if dark theme is enabled</string>
+    <string name="pure_black_dark_theme_summary">Use pure black surfaces when dark theme is enabled</string>
     <string name="settings_group_theme">Theme</string>
     <string name="theme_color">Theme color</string>
-    <string name="theme_color_system">System theme color</string>
+    <string name="theme_color_system">Dynamic color</string>
+    <string name="theme_color_system_summary">Use colors from your system wallpaper</string>
     <string name="settings_group_system">System</string>
     <string name="settings_language">Language</string>
 
@@ -41,13 +49,44 @@
     <string name="color_deep_orange">Deep orange</string>
     <string name="color_brown">Brown</string>
     <string name="color_blue_grey">Blue grey</string>
+
     <string name="overview">Overview</string>
     <string name="logs">Logs</string>
     <string name="injection">Injection</string>
-    <string name="inject_through_zygote">Inject through Zygote</string>
-    <string name="remap_library">Remap Library</string>
-    <string name="use_proxy_library">Use Proxy Library</string>
-    <string name="randomize_proxy_library">Randomize Proxy Library</string>
-    <string name="hide_injected_library">Hide Injected Library</string>
-    <string name="bypass_namespace_restrictions">Bypass namespace restrictions</string>
+
+    <string name="root_granted">Root access granted</string>
+    <string name="root_not_granted">Root access not granted</string>
+    <string name="root_granted_subtitle">Ready to inject shared libraries into target processes</string>
+    <string name="root_not_granted_subtitle">Grant root permission to enable process injection</string>
+    <string name="retry_root">Retry</string>
+    <string name="device_environment">Device &amp; Environment</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="none">None</string>
+    <string name="not_detected">Not detected</string>
+
+    <string name="target_section">Target</string>
+    <string name="select_target_package">Select target package</string>
+    <string name="search_apps">Search installed apps…</string>
+    <string name="no_apps_found">No matching apps found</string>
+    <string name="library_path">Library path (.so)</string>
+    <string name="pick_library">Browse</string>
+    <string name="launch_section">Launch</string>
+    <string name="auto_launch">Auto Launch</string>
+    <string name="kill_before_launch">Kill before Auto Launch</string>
+    <string name="inject_action">Inject</string>
+    <string name="error_select_package">Please select a target package</string>
+    <string name="error_select_library">Please select a .so library</string>
+    <string name="error_invalid_file">Invalid file type. Please select a .so file.</string>
+    <string name="error_no_root">Root access not granted. Grant root and try again.</string>
+
+    <string name="logs_empty_title">No logs yet</string>
+    <string name="logs_empty_subtitle">Root status and injection output will appear here.</string>
+    <string name="copy_logs">Copy logs</string>
+    <string name="clear_logs">Clear logs</string>
+    <string name="logs_copied">Logs copied to clipboard</string>
+    <string name="close">Close</string>
+    <string name="github">GitHub</string>
+    <string name="telegram">Telegram</string>
+    <string name="navigate_back">Back</string>
 </resources>

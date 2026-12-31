@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="Home">Início</string>
 
@@ -7,6 +6,7 @@
     <string name="info_framework_version">Versão do framework</string>
     <string name="info_manager_package_name">Nome do pacote do gerenciador</string>
     <string name="info_system_version">Versão do sistema</string>
+    <string name="info_package_name">Nome do pacote</string>
     <string name="info_device">Dispositivo</string>
     <string name="info_system_abi">ABI do sistema</string>
     <string name="info_system_root">Sistema root</string>
@@ -14,11 +14,18 @@
     <string name="info_is_emulator">Emulador</string>
 
     <string name="Settings">Configurações</string>
+    <string name="about">Sobre</string>
+    <string name="dark_theme">Tema escuro</string>
+    <string name="theme_follow_system">Seguir sistema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
     <string name="pure_black_dark_theme">Tema escuro preto</string>
     <string name="pure_black_dark_theme_summary">Usar o tema preto puro quando o tema escuro estiver ativado</string>
     <string name="settings_group_theme">Tema</string>
     <string name="theme_color">Cor do tema</string>
-    <string name="theme_color_system">Cor do tema do sistema</string>
+    <string name="theme_color_system">Cor dinâmica</string>
+    <string name="theme_color_system_summary">Usar cores do papel de parede do sistema</string>
     <string name="settings_group_system">Sistema</string>
     <string name="settings_language">Idioma</string>
 
@@ -41,13 +48,44 @@
     <string name="color_deep_orange">Laranja escuro</string>
     <string name="color_brown">Marrom</string>
     <string name="color_blue_grey">Azul acinzentado</string>
+
     <string name="overview">Visão geral</string>
     <string name="logs">Registros</string>
     <string name="injection">Injeção</string>
-    <string name="inject_through_zygote">Injetar via Zygote</string>
-    <string name="remap_library">Remapear biblioteca</string>
-    <string name="use_proxy_library">Usar biblioteca proxy</string>
-    <string name="randomize_proxy_library">Aleatorizar biblioteca proxy</string>
-    <string name="hide_injected_library">Ocultar biblioteca injetada</string>
-    <string name="bypass_namespace_restrictions">Ignorar restrições de namespace</string>
+
+    <string name="root_granted">Acesso root concedido</string>
+    <string name="root_not_granted">Acesso root não concedido</string>
+    <string name="root_granted_subtitle">Pronto para injetar bibliotecas nos processos de destino</string>
+    <string name="root_not_granted_subtitle">Conceda permissão root para habilitar a injeção</string>
+    <string name="retry_root">Tentar novamente</string>
+    <string name="device_environment">Dispositivo e Ambiente</string>
+    <string name="yes">Sim</string>
+    <string name="no">Não</string>
+    <string name="none">Nenhum</string>
+    <string name="not_detected">Não detectado</string>
+
+    <string name="target_section">Alvo</string>
+    <string name="select_target_package">Selecionar pacote de destino</string>
+    <string name="search_apps">Pesquisar apps instalados…</string>
+    <string name="no_apps_found">Nenhum app encontrado</string>
+    <string name="library_path">Caminho da biblioteca (.so)</string>
+    <string name="pick_library">Explorar</string>
+    <string name="launch_section">Inicialização</string>
+    <string name="auto_launch">Inicialização automática</string>
+    <string name="kill_before_launch">Encerrar antes de iniciar</string>
+    <string name="inject_action">Injetar</string>
+    <string name="error_select_package">Selecione um pacote de destino</string>
+    <string name="error_select_library">Selecione uma biblioteca .so</string>
+    <string name="error_invalid_file">Tipo de arquivo inválido. Selecione um arquivo .so.</string>
+    <string name="error_no_root">Acesso root não concedido. Conceda root e tente novamente.</string>
+
+    <string name="logs_empty_title">Nenhum registro ainda</string>
+    <string name="logs_empty_subtitle">O status do root e a saída da injeção aparecerão aqui.</string>
+    <string name="copy_logs">Copiar registros</string>
+    <string name="clear_logs">Limpar registros</string>
+    <string name="logs_copied">Registros copiados para a área de transferência</string>
+    <string name="close">Fechar</string>
+    <string name="github">GitHub</string>
+    <string name="telegram">Telegram</string>
+    <string name="navigate_back">Voltar</string>
 </resources>

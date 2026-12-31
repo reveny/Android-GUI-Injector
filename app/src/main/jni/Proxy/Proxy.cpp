@@ -14,7 +14,7 @@
 #include <Include/Utility.hpp>
 
 #include <Proxy/Headers/JNIProxy.hpp>
-#include <Include/Injectordata.hpp>
+#include <Include/InjectorData.hpp>
 
 extern "C" {
     EXPORT int entry(uintptr_t _data ) {

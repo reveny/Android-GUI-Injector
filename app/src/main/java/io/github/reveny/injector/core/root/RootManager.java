@@ -4,11 +4,19 @@ import com.topjohnwu.superuser.Shell;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import io.github.reveny.injector.core.LogManager;
 
 public class RootManager {
     public static RootManager instance;
+
+    public interface RootStateListener {
+        void onRootStateChanged(boolean granted);
+    }
+
+    private final CopyOnWriteArrayList<RootStateListener> listeners = new CopyOnWriteArrayList<>();
+    public volatile boolean hasRootAccess = false;
 
     public RootManager() {
         instance = this;
@@ -21,14 +29,24 @@ public class RootManager {
         );
     }
 
-    public boolean hasRootAccess = false;
+    public void addListener(RootStateListener listener) {
+        listeners.add(listener);
+    }
+
+    public void removeListener(RootStateListener listener) {
+        listeners.remove(listener);
+    }
 
     public void requestRoot() {
         LogManager.AddLog("Requesting Root Permission...");
 
         Shell.getShell(shell -> {
-            LogManager.AddLog("Root Permission Granted: " + Shell.isAppGrantedRoot());
-            hasRootAccess = Boolean.TRUE.equals(Shell.isAppGrantedRoot());
+            boolean granted = Boolean.TRUE.equals(Shell.isAppGrantedRoot());
+            LogManager.AddLog("Root Permission Granted: " + granted);
+            hasRootAccess = granted;
+            for (RootStateListener listener : listeners) {
+                listener.onRootStateChanged(granted);
+            }
         });
     }
 

@@ -1,24 +1,29 @@
 pluginManagement {
     repositories {
-        google()
-        mavenCentral()
-        gradlePluginPortal()
-        maven {
-            setUrl("https://jitpack.io")
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
         }
+        mavenCentral()
     }
 }
+
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
         google()
         mavenCentral()
-        gradlePluginPortal()
         maven {
             setUrl("https://jitpack.io")
+            content {
+                includeGroup("com.github.topjohnwu.libsu")
+            }
         }
     }
 }
 
-rootProject.name = "GUI Injector"
+rootProject.name = "Injector"
 include(":app")

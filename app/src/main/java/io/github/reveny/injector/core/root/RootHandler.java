@@ -55,7 +55,7 @@ public class RootHandler implements Handler.Callback {
             return false;
         }
 
-        LogManager.logs.addAll(Arrays.asList(logs));
+        LogManager.AddLogs(logs);
 
         return false;
     }
