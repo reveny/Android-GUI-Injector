@@ -49,7 +49,8 @@ enum class AccentPalette(
 enum class AppLanguage(val tag: String, val displayName: String) {
     SYSTEM("SYSTEM", ""),
     ENGLISH("en", "English"),
-    PORTUGUESE_BR("pt-BR", "Português (Brasil)");
+    PORTUGUESE_BR("pt-BR", "Português (Brasil)"),
+    PORTUGUESE_PT("pt-PT", "Português (Portugal)");
 
     companion object {
         fun fromTag(tag: String?): AppLanguage =
